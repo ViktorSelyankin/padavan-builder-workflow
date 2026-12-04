@@ -2,6 +2,15 @@ name: Build firmware
 
 on:
   workflow_dispatch:
+    inputs:
+      config_profile:
+        description: "Firmware configuration profile"
+        required: true
+        type: choice
+        default: build.config
+        options:
+          - build.config
+          - build.config.tachyon
   push:
     tags:
       - '*'
@@ -14,11 +23,18 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
-    - name: Get variables
+    - name: Select configuration and get variables
       run: |
-        sed -i 's|\r$||g' variables build.config
-        . <(cat variables build.config)
+        if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+          CONFIG_FILE="${{ inputs.config_profile }}"
+        else
+          CONFIG_FILE="build.config"
+        fi
+        [[ -f "$CONFIG_FILE" ]] || { echo "Configuration not found: $CONFIG_FILE"; exit 1; }
+        sed -i 's|\r$||g' variables "$CONFIG_FILE"
+        . <(cat variables "$CONFIG_FILE")
         PADAVAN_THEMES="${PADAVAN_THEMES[*]}"
+        echo "CONFIG_FILE=$CONFIG_FILE" >> $GITHUB_ENV
         for v in "${!PADAVAN_@}" "${!CONFIG_@}"; do
           echo "$v=${!v}" >> $GITHUB_ENV
         done
@@ -47,7 +63,7 @@ jobs:
 
     - name: Build firmware
       run: |
-        cp build.config padavan-ng/trunk/.config
+        cp "$CONFIG_FILE" padavan-ng/trunk/.config
         cd padavan-ng/trunk
         ./clear_tree.sh
         ./build_firmware.sh
@@ -72,7 +88,7 @@ jobs:
         retention-days: 7
         path: |
           ${{ env.FW_FILE_NAME }}
-          build.config
+          ${{ env.CONFIG_FILE }}
 
     - name: Check firmware size
       run: |
