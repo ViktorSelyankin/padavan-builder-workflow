@@ -54,3 +54,4 @@ if count != 1:
 path.write_text(source.replace(marker, compat + marker, 1))
 print(f"Applied BusyBox CAN compatibility patch: {path}")
 PY
+bash tachyon-kernel-config.sh
