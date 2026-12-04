@@ -1,0 +1,72 @@
+### Target Vendor/Product (support only Ralink RT3883/MT7620)
+CONFIG_VENDOR=SERCOMM
+CONFIG_PRODUCT=MT7620
+
+### Target ProductID (board select, max 23 ASCII symbols)
+CONFIG_FIRMWARE_PRODUCT_ID="RT-S1010"
+
+############################################################
+### Linux kernel configuration
+############################################################
+
+### Preserve the working S1010 CPU/Wi-Fi configuration
+CONFIG_FIRMWARE_CPU_620MHZ=y
+CONFIG_FIRMWARE_WIFI5_DRIVER=3.0
+CONFIG_FIRMWARE_WIFI2_DRIVER=2.7
+
+### IPv6 is not required for this profile; leave it disabled.
+
+### IPSet is retained for policy routing / domain and address sets.
+### Actual kernel support must be verified in the selected Padavan source.
+CONFIG_FIRMWARE_INCLUDE_IPSET=y
+
+### Shortcut FE is intentionally omitted: accelerated flows may bypass
+### packet-processing hooks used by proxying / desync. Re-enable only after tests.
+
+############################################################
+### Userspace configuration
+############################################################
+
+### Keep the existing Russian WebUI
+CONFIG_FIRMWARE_INCLUDE_LANG_RU=y
+
+### Preserve existing management and HTTPS functionality
+CONFIG_FIRMWARE_INCLUDE_DDNS_SSL=y
+CONFIG_FIRMWARE_INCLUDE_HTTPS=y
+CONFIG_FIRMWARE_INCLUDE_DROPBEAR=y
+CONFIG_FIRMWARE_INCLUDE_DROPBEAR_FAST_CODE=y
+
+### VPN: AmneziaWG (and its WireGuard base)
+CONFIG_FIRMWARE_INCLUDE_WIREGUARD=y
+CONFIG_FIRMWARE_INCLUDE_AMNEZIAWG=y
+
+### Retain OpenSSL-related options from the known-good profile for now.
+### Their exact dependency on AWG / other retained features will be checked
+### against the Padavan source before further size optimization.
+CONFIG_FIRMWARE_INCLUDE_OPENSSL_EC=y
+CONFIG_FIRMWARE_INCLUDE_OPENSSL_EXE=y
+
+### DNS: keep Padavan's base DNS/DNSMasq. Additional encrypted DNS proxies
+### (DoH, DNSCrypt, Stubby) are not included in this initial profile.
+
+### Keep curl as a general diagnostic / download utility
+CONFIG_FIRMWARE_INCLUDE_CURL=y
+
+### Keep ZRAM from the previously working low-memory configuration
+CONFIG_FIRMWARE_INCLUDE_ZRAM=y
+
+### Keep DNSMasq regex support for domain-based rules
+CONFIG_FIRMWARE_ENABLE_DNSMASQ_REGEX=y
+
+### Keep TPROXY as a possible transparent-proxy integration requirement.
+### Confirm availability and exact use in Tachyon integration before relying on it.
+CONFIG_FIRMWARE_INCLUDE_TPROXY=y
+
+### Desync engine transition: NFQWS and Zapret are intentionally omitted.
+### Tachyon is not integrated by this config alone; it must be added separately.
+
+### Preserve the existing Ethernet port order for this board
+CONFIG_FIRMWARE_INVERT_EDMA_PORTS=y
+
+### Size optimization
+CONFIG_CC_OPTIMIZE_FOR_SIZE=y
