@@ -97,7 +97,9 @@ jobs:
           selected-build.config
           build-audit.txt
           kernel.config.audit
+          firmware.config.audit
           modules.manifest
+          config-diagnostics.tar.gz
 
     - name: Check firmware size
       run: |
